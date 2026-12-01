@@ -1,10 +1,10 @@
 # Tavlo Hook 与通知插件（`@tavlo-dsh/dsh-plugin-hooks`）
 
-DeepSeek Harness（DSH）`0.2.2-rc.1` 插件：监听 DSH 审批、用户提问、回合生命周期、工具执行、子 Agent、后台任务、工作流、上下文压缩、目标与账号提醒等 **19 个原生 Hook 挂载点**，提供应用内弹窗、跨平台系统通知、Windows 任务栏闪烁、自定义 `.wav` 铃声、本地 Hook 脚本管理与 **11 种三方通知渠道**。
+DeepSeek Harness（DSH）`>=0.2.2-rc.1 <0.3.0` 插件：监听 DSH 审批、用户提问、回合生命周期、工具执行、子 Agent、后台任务、工作流、上下文压缩、目标与账号提醒等 **19 个原生 Hook 挂载点**，提供应用内弹窗、跨平台系统通知、Windows 任务栏闪烁、自定义 `.wav` 铃声、本地 Hook 脚本管理与 **11 种三方通知渠道**。
 
 ## 安装与构建
 
-需要 Node.js >= 24、DSH `0.2.2-rc.1` 与 npm/pnpm。
+需要 Node.js >= 24、DSH `>=0.2.2-rc.1 <0.3.0`（已验证支持至 `0.2.2-rc.5`）与 npm/pnpm。
 
 ```bash
 npm install
@@ -16,7 +16,7 @@ npm test
 
 ```bash
 npm pack
-dsh plugin --profile web add --prod ./tavlo-dsh-dsh-plugin-hooks-0.1.3.tgz
+dsh plugin --profile web add --prod ./tavlo-dsh-dsh-plugin-hooks-0.1.4.tgz
 ```
 
 ## 核心能力
