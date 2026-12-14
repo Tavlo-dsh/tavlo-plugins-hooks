@@ -9,6 +9,7 @@ import { Context } from '@deepseek-ai/cordis'
 import * as HostConnection from '@deepseek-ai/dsh-client-connection'
 import { installConnection } from '@deepseek-ai/dsh-client-connection/client'
 import WebServer from '@deepseek-ai/dsh-host-webserver'
+import * as TokenAuth from '@deepseek-ai/dsh-host-authentication-token'
 import Storage from '@deepseek-ai/dsh-storage'
 import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
 import * as StorageJson from '@deepseek-ai/dsh-storage-json'
@@ -79,6 +80,7 @@ async function mountRealHost(t, { useApply = true, runtimeOpts = {} } = {}) {
 
   await own(ctx.plugin(WebServer, { host: '127.0.0.1', port: 0 })).await()
   await own(ctx.plugin(HostConnection)).await()
+  await own(ctx.plugin(TokenAuth)).await()
 
   let pluginFiber
   let runtime
@@ -95,25 +97,11 @@ async function mountRealHost(t, { useApply = true, runtimeOpts = {} } = {}) {
 
   const connection = ctx.get('connection')
   const origin = ctx.get('webServer').getOrigin()
-  const login = new URL(connection.authenticatedUrl(`${origin}/`))
-  let cookie
-  assert.equal(
-    connection.authorizeIndex(
-      {
-        method: 'GET',
-        url: login.pathname + login.search,
-        headers: { host: login.host },
-      },
-      {
-        writeHead(status, headers) {
-          assert.equal(status, 303)
-          cookie = headers['set-cookie'].split(';')[0]
-        },
-        end() {},
-      },
-    ),
-    false,
-  )
+  const entries = []
+  ctx.emit(ctx.webServer, 'webserver/entry-url', `${origin}/`, entries)
+  const login = await fetch(entries.find(entry => entry.open).url, { redirect: 'manual' })
+  assert.equal(login.status, 303)
+  const cookie = login.headers.get('set-cookie')?.split(';')[0]
   assert.equal(typeof cookie, 'string')
 
   const fetchAuthenticated = (input, init = {}) => {

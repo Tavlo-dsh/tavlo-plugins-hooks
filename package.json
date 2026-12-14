@@ -1,6 +1,6 @@
 {
   "name": "@tavlo-dsh/dsh-plugin-hooks",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
@@ -49,8 +49,8 @@
     }
   },
   "engines": {
-    "dsh": ">=0.2.2-rc.1 <0.3.0",
-    "node": ">=24.0.0"
+    "dsh": ">=0.3.0-rc.1 <0.4.0",
+    "node": "^24.22.3 || >=26.13.1"
   },
   "scripts": {
     "build": "node --check index.js && node --check src/hook-catalog.js && node --check src/default-scripts.js && node --check src/config-store.js && node --check src/script-runner.js && node --check src/dsh-hook-bridge.js && node --check src/event-hub.js && node --check src/sound-manager.js && node --check src/system-notifier.js && node --check src/third-party-providers.js && node --check src/notification-dispatcher.js && node scripts/build-client.mjs && node --check lib/client.js",
@@ -58,22 +58,23 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
-    "@deepseek-ai/dsh-client-connection": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-credentials": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-storage-domain": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-subprocess": "0.2.2-rc.5",
-    "@deepseek-ai/schemastery": "3.19.0",
-    "zod": "4.4.3"
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-client-connection": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-storage-domain": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-subprocess": "0.3.0-rc.1",
+    "@deepseek-ai/schemastery": "3.20.0",
+    "zod": "4.6.6"
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-scope": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-storage": "0.2.2-rc.5",
-    "@deepseek-ai/dsh-storage-json": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-host-authentication-token": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-host-webserver": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-scope": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-storage": "0.3.0-rc.1",
+    "@deepseek-ai/dsh-storage-json": "0.3.0-rc.1",
     "esbuild": "0.28.2",
     "lucide-react": "0.577.0",
-    "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }
