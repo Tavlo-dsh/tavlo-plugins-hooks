@@ -196,8 +196,21 @@ async function openSseStream(fetchAuthenticated, signal) {
   }
 }
 
+test('desktop update can drain API requests with the notification feed still open', async (t) => {
+  const { ctx, fetchAuthenticated, rpc } = await mountRealHost(t)
+  const admitted = []
+  ctx.on('connection/request', async (request, response, next) => {
+    admitted.push(request.url)
+    await next()
+  })
+  const stream = await openSseStream(fetchAuthenticated, t.signal)
+  t.after(stream.close)
+  assert.equal((await callHooksRpc(rpc, 'getState')).ok, true)
+  assert.deepEqual(admitted, [RPC_PATH])
+})
+
 test('host-rpc: unauthenticated and untrusted-origin requests are rejected across all routes', async (t) => {
-  const { origin, fetchAuthenticated, connection } = await mountRealHost(t)
+  const { ctx, origin, fetchAuthenticated, connection } = await mountRealHost(t)
 
   // Unauthenticated requests -> 401
   assert.equal((await fetch(`${origin}${RPC_PATH}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).status, 401)
@@ -244,6 +257,8 @@ test('host-rpc: unauthenticated and untrusted-origin requests are rejected acros
     body: JSON.stringify({ type: 'client-request', rpcId: 'g1', method: RPC_ENDPOINT, payload: { operation: 'getState', input: {} } }),
   })
   assert.equal((await sharedHandler.fetch(guestReq, guest)).status, 403)
+  assert.equal((await ctx.webServer.readResource(new Request(origin + EVENTS_PATH), guest)).status, 403)
+  assert.equal((await fetchAuthenticated(EVENTS_PATH, { method: 'HEAD' })).status, 405)
 })
 
 test('host-rpc: owner-authenticated RPCs, optimistic concurrency, target secrets, WAV upload, script upload/source/test, and SSE delivery', async (t) => {

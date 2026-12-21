@@ -24,8 +24,10 @@ npm test
 
 ```bash
 npm pack
-dsh plugin --profile web add --prod ./tavlo-dsh-dsh-plugin-hooks-0.1.5.tgz
+dsh plugin --profile web add --prod ./tavlo-dsh-dsh-plugin-hooks-0.1.6.tgz
 ```
+
+从 `0.1.6` 起，通知 SSE 由 WebServer 精确匹配并复用 Connection 的 owner 校验，避免 DSH 桌面端安装更新时等待常驻连接而报 `desktop update: task inspection timed out`。同时使用 Tavlo 任务看板时，请一并升级到 `0.2.21` 或更高版本。
 
 ## 核心能力
 

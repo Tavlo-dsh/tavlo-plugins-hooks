@@ -714,6 +714,20 @@ export async function createHooksPluginRuntime(ctx, opts = {}) {
       requestBody: 'buffered',
       fetch: (request) => eventHub.open(request),
     })
+    // Desktop drains connection/request before updating. Match only the SSE
+    // route ahead of /api and reuse Connection's owner check on Web hosts.
+    const web = ctx.inject(['webServer'], (child) => {
+      const api = connection.createSharedFetchHandler('/api')
+      child.effect(() => child.webServer.register({
+        kind: 'exact', path: EVENTS_PATH, auth: 'required',
+        async resource(request, peer) {
+          if (!peer) return new Response(null, { status: 401 })
+          if (request.method !== 'GET') return new Response(null, { status: 405, headers: { allow: 'GET' } })
+          return api.fetch(request, peer)
+        },
+      }), 'tavlo-hooks: HTTP event stream')
+    })
+    routeDisposers.push(() => web.dispose())
     register({
       path: CLIENT_STATE_PATH,
       methods: ['POST'],
