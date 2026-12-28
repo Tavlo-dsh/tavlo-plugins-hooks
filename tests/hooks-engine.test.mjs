@@ -426,13 +426,12 @@ test('hooks-engine: custom script upload rejects traversal/bad ext, scrubs secre
   await runtime.configStore.addCustomScript({ mountPointId: 'turn.completed', scriptEntry: suppressScript })
   const suppressedDispatches = []
   const prevDispatchCount = dispatchedTools.length
-  const prevLogCount = runtime.scriptRunner.getLogs().length
   ctx.emit('session/event', { id: 's-sup', header: { cwd: root } }, {
     type: 'turn/end',
     data: { turn: 1, reason: { kind: 'completed' } },
   })
-  await waitFor(() => runtime.scriptRunner.getLogs().length > prevLogCount, 5000)
-  await new Promise((r) => setTimeout(r, 120))
+  // Default and custom scripts finish independently; an arbitrary new log is not this script's completion.
+  await waitFor(() => runtime.scriptRunner.getLogs().some((l) => l.scriptId === suppressScript.id), 5000)
   assert.equal(dispatchedTools.length, prevDispatchCount)
   assert.equal(suppressedDispatches.length, 0)
   assert.equal(runtime.scriptRunner.getLogs().some((l) => l.scriptId === suppressScript.id && l.suppressed === true), true)
